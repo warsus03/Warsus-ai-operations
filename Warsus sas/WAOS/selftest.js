@@ -16,16 +16,33 @@
 const { spawnSync } = require('child_process');
 const telemetry = require('./lib/telemetry');
 const paths = require('./lib/paths');
+const { resolvePython, NOT_FOUND_MESSAGE } = require('./lib/python');
 
-const SUITES = [
-  { id: 'python-unittest', cmd: 'python3', args: ['-m', 'unittest', 'discover', '-s', 'Warsus sas/tests', '-q'] },
-  { id: 'node-test', cmd: 'node', args: ['--test', 'Warsus sas/tests/waos.test.js'] },
-];
+/**
+ * El intérprete de Python se resuelve al ejecutar, no se codifica: en Windows
+ * se llama `python` y en Linux/macOS `python3`.
+ */
+function suites() {
+  const python = resolvePython();
+  return [
+    python
+      ? { id: 'python-unittest', cmd: python, args: ['-m', 'unittest', 'discover', '-s', 'Warsus sas/tests', '-q'] }
+      : { id: 'python-unittest', cmd: null, skipReason: NOT_FOUND_MESSAGE },
+    { id: 'node-test', cmd: 'node', args: ['--test', 'Warsus sas/tests/waos.test.js'] },
+  ];
+}
 
 function run() {
   let failures = 0;
+  const SUITES = suites();
 
   for (const suite of SUITES) {
+    // Una suite que no se puede ejecutar se salta y se dice; no se cuenta como
+    // aprobada, que sería exactamente el tipo de dato falso que WAOS prohíbe.
+    if (!suite.cmd) {
+      console.log(`· ${suite.id} omitida — ${suite.skipReason}`);
+      continue;
+    }
     const taskId = `selftest-${suite.id}`;
     telemetry.emit({
       type: 'test_started',
@@ -69,4 +86,4 @@ function run() {
 }
 
 if (require.main === module) run();
-module.exports = { run, SUITES };
+module.exports = { run, suites };

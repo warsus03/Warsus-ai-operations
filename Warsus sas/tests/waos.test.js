@@ -547,6 +547,44 @@ test('loadEnvFile no pisa variables ya definidas y ignora placeholders', () => {
   assert.equal(env.PLACEHOLDER, undefined, 'un "#" sin rellenar no es un valor');
 });
 
+// ---------------------------------------------------------------- portabilidad Windows
+
+const python = require('../WAOS/lib/python.js');
+
+test('el interprete de Python se resuelve en vez de codificarse', () => {
+  const resolved = python.resolvePython({ force: true });
+  assert.ok(python.CANDIDATES.includes(resolved), 'debe resolver a python3 o python');
+});
+
+test('ningun script de npm codifica python3 ni usa comillas simples', () => {
+  /**
+   * En Windows npm ejecuta los scripts con cmd.exe, donde las comillas simples
+   * NO delimitan: `node 'Warsus sas/...'` intentaría abrir un archivo llamado
+   * literalmente `'Warsus`. Y `python3` no existe en una instalación oficial de
+   * Windows. Ambas cosas rompían el proyecto entero en el equipo del usuario.
+   */
+  const pkg = JSON.parse(fs.readFileSync(path.join(waos.paths.REPO_ROOT, 'package.json'), 'utf8'));
+
+  for (const [name, command] of Object.entries(pkg.scripts)) {
+    assert.ok(!command.includes("'"), `el script "${name}" usa comillas simples: falla en cmd.exe`);
+
+    // El envoltorio es justamente la solución, así que no cuenta como infracción.
+    const withoutWrapper = command.replaceAll('scripts/run-python.js', '');
+    assert.ok(
+      !/(^|[\s"/\\])python3?([\s"]|$)/.test(withoutWrapper),
+      `el script "${name}" invoca Python directamente en vez de scripts/run-python.js`
+    );
+  }
+});
+
+test('las rutas con espacio se resuelven sin literales frageles', () => {
+  // El nombre real de la carpeta lleva un espacio; comprobamos que las rutas
+  // derivadas apuntan a algo que existe en lugar de a una cadena incrustada.
+  for (const key of ['COMPANY_CONFIG', 'CORPORATE_AGENTS_DIR', 'BUSINESSES_DIR', 'CAPABILITIES_CONFIG']) {
+    assert.ok(fs.existsSync(waos.paths[key]), `${key} debe apuntar a una ruta existente`);
+  }
+});
+
 // ---------------------------------------------------------------- seguridad
 
 test('no hay credenciales reales en el arbol del repositorio', () => {

@@ -25,27 +25,10 @@ const telemetry = require('./lib/telemetry');
 const assign = require('./lib/assign');
 const briefing = require('./lib/briefing');
 const memory = require('./lib/memory');
+const { resolvePython, NOT_FOUND_MESSAGE } = require('./lib/python');
 
 const HOST = '127.0.0.1';
 const DEFAULT_PORT = 4300;
-
-/**
- * En Windows el ejecutable se llama `python`; en Linux y macOS, `python3`.
- * Se resuelve una vez y se cachea.
- */
-let pythonCommand;
-function resolvePython() {
-  if (pythonCommand !== undefined) return pythonCommand;
-  for (const candidate of ['python3', 'python']) {
-    const probe = spawnSync(candidate, ['--version'], { encoding: 'utf8' });
-    if (probe.status === 0) {
-      pythonCommand = candidate;
-      return pythonCommand;
-    }
-  }
-  pythonCommand = null;
-  return null;
-}
 
 /**
  * Regenera snapshot + HTML usando el MISMO renderizador que `npm run
@@ -56,10 +39,7 @@ function renderDashboard() {
 
   const python = resolvePython();
   if (!python) {
-    return {
-      ok: false,
-      reason: 'No se encontró Python (probado "python3" y "python"). Se sirve el último dashboard generado.',
-    };
+    return { ok: false, reason: `${NOT_FOUND_MESSAGE} Se sirve el último dashboard generado.` };
   }
 
   const result = spawnSync(python, [path.join(paths.REPO_ROOT, 'scripts', 'generate_dashboard.py')], {
