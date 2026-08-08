@@ -6,13 +6,28 @@ de Warsus SAS, y de los agentes personalizados de operaciones.
 ## Empezar
 
 ```bash
+npm run waos:serve        # Panel de tareas en http://localhost:4300
 npm run waos:status       # ¿Qué está haciendo mi equipo ahora?
-npm run waos:dashboard    # Genera Warsus sas/agents/dashboard.html
 npm run waos:doctor       # Verificación de salud y escaneo de secretos
-npm test                  # 41 pruebas (Node + Python)
+npm test                  # 62 pruebas (Node + Python)
 ```
 
 No hay dependencias que instalar: solo Node.js y Python 3.
+
+Para trabajar con el código de tus aplicaciones necesitas ejecutar WAOS en tu
+propio equipo: [guía de puesta en marcha](Warsus%20sas/DOCUMENTACION/15-PUESTA-EN-MARCHA.md).
+
+## Cómo se da trabajo a los agentes
+
+1. Escribes la tarea en el panel: qué hay que hacer, unidad y capacidad.
+2. WAOS elige el agente según sus permisos y te explica la elección. Si nadie
+   puede tomarla, lo dice en vez de asignarla igualmente.
+3. Copias el briefing y lo pegas en Claude Code. Lleva los límites del agente y
+   el procedimiento de control de cambios.
+4. Al terminar, los comandos del final del briefing devuelven el resultado a
+   WAOS y el dashboard pasa a mostrar actividad real.
+
+Los agentes no se ejecutan solos: WAOS gobierna y registra, Claude Code ejecuta.
 
 ## Qué hay aquí
 
@@ -40,7 +55,9 @@ demostración van siempre etiquetados como **DEMO** y no se suman a los reales.
 ## Estado actual
 
 - Registro operativo con los 74 agentes, sus capacidades y sus límites por unidad.
+- Bandeja de tareas con asignación automática explicada y briefings para Claude Code.
 - Telemetría funcionando (`npm run waos:selftest` produce eventos reales).
 - Conexión con las aplicaciones de Mudarme D'1A y Cotizaciones SaaS: **preparada,
-  pendiente de configurar la ruta de cada repositorio**.
+  pendiente de configurar la ruta de cada repositorio en `.env`**.
 - Redes sociales (Instagram, Facebook, TikTok, YouTube): **declaradas, no activadas**.
+- Ejecución autónoma de agentes con la API de Claude: **no implementada**.

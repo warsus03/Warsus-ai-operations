@@ -178,6 +178,43 @@ td.num { font-variant-numeric: tabular-nums; }
          border-bottom: 1px solid var(--gridline); }
 footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--gridline);
          font-size: 12px; color: var(--text-muted); }
+
+/* Bandeja de tareas */
+.task-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+             gap: 16px; align-items: start; }
+@media (max-width: 940px) { .task-grid { grid-template-columns: 1fr; } }
+.task { background: var(--surface-1); border: 1px solid var(--border);
+        border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+.task.closed { opacity: 0.62; }
+.task-head { display: flex; justify-content: space-between; gap: 10px;
+             align-items: baseline; flex-wrap: wrap; }
+.task-title { font-weight: 600; }
+.task-meta { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+.task-actions { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+.task-actions button { font-size: 12.5px; padding: 4px 10px; }
+form.newtask { background: var(--surface-1); border: 1px solid var(--border);
+               border-radius: 12px; padding: 14px 16px; }
+form.newtask label { display: block; font-size: 12.5px; color: var(--text-secondary);
+                     margin: 10px 0 3px; }
+form.newtask input, form.newtask select {
+  width: 100%; font: inherit; padding: 7px 9px; border-radius: 8px;
+  border: 1px solid var(--baseline); background: var(--page);
+  color: var(--text-primary);
+}
+form.newtask button[type="submit"] { margin-top: 12px; width: 100%; padding: 9px;
+  border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.flash { padding: 10px 14px; border-radius: 10px; margin-top: 12px;
+         border: 1px solid var(--border); background: var(--surface-1); }
+.flash.ok { border-left: 3px solid var(--status-good); }
+.flash.bad { border-left: 3px solid var(--status-critical); }
+dialog { border: 1px solid var(--border); border-radius: 12px; padding: 0;
+         background: var(--surface-1); color: var(--text-primary);
+         max-width: 780px; width: 92vw; }
+dialog header { display: flex; justify-content: space-between; align-items: center;
+                padding: 12px 16px; border-bottom: 1px solid var(--gridline); }
+dialog pre { margin: 0; padding: 16px; max-height: 60vh; overflow: auto;
+             font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+dialog::backdrop { background: rgba(0,0,0,0.45); }
 """
 
 
@@ -218,6 +255,92 @@ def _department_html(departments, agents_by_id):
             f'{"".join(rows)}</details>'
         )
     return "".join(blocks)
+
+
+def _age(iso_timestamp):
+    """Antigüedad legible, calculada en el navegador para no congelarla en el HTML."""
+    return f'<span class="age" data-since="{escape(iso_timestamp)}">…</span>'
+
+
+def _tasks_html(data, agents_by_id):
+    tasks = sorted(data.get("tasks", []), key=lambda t: t["startedAt"], reverse=True)
+    if not tasks:
+        return '<p class="sub">Todavía no hay tareas. Crea la primera con el formulario.</p>'
+
+    blocks = []
+    for task in tasks:
+        agent = agents_by_id.get(task.get("assignedTo") or "")
+        agent_label = agent["role"] if agent else (task.get("assignedTo") or "sin asignar")
+        style = STATE_STYLE[agent["state"]] if agent else None
+
+        state_html = (
+            f'<span class="glyph" style="color:{style["color"]}" aria-hidden="true">{style["glyph"]}</span>'
+            f' {escape(style["label"])}'
+            if style
+            else '<span class="sub">sin estado</span>'
+        )
+
+        mode_chip = "" if task["mode"] == "REAL" else '<span class="chip warn">DEMO</span>'
+        actions = (
+            f'<button data-briefing="{escape(task["id"])}">Ver briefing</button>'
+            f'<form method="post" action="/api/tasks/{escape(task["id"])}/complete" style="display:inline">'
+            f'<button type="submit">Marcar cerrada</button></form>'
+            if data.get("serverMode") and not task["completed"]
+            else (
+                f'<button data-briefing="{escape(task["id"])}">Ver briefing</button>'
+                if data.get("serverMode")
+                else ""
+            )
+        )
+
+        blocks.append(
+            f'<article class="task {"closed" if task["completed"] else ""}">'
+            f'<div class="task-head">'
+            f'<span class="task-title">{escape(task["title"] or task["id"])}</span>'
+            f'<span class="chip">{escape(task["status"])}</span>{mode_chip}</div>'
+            f'<div class="task-meta"><span class="mono">{escape(task["id"])}</span> · '
+            f'{escape(agent_label)} · {state_html} · '
+            f'{escape(task.get("capability") or "sin capacidad")} · '
+            f'iniciada hace {_age(task["startedAt"])}</div>'
+            f'<div class="task-actions">{actions}</div>'
+            f"</article>"
+        )
+    return "".join(blocks)
+
+
+def _new_task_form(data):
+    if not data.get("serverMode"):
+        return (
+            '<div class="tile"><strong>Crear tareas requiere el servidor</strong>'
+            '<p class="sub" style="margin-top:6px">Este HTML es estático. Arranca el panel con '
+            '<span class="mono">npm run waos:serve</span> y ábrelo en '
+            '<span class="mono">http://localhost:4300</span> para cargar las tareas del día.</p></div>'
+        )
+
+    unit_options = "".join(
+        f'<option value="{escape(u["id"])}">{escape(u["displayName"])}</option>'
+        for u in data["organization"]["units"]
+    )
+
+    # Capacidades por unidad: el <select> se filtra en el cliente para no ofrecer
+    # algo que la política de esa unidad tiene denegado.
+    return f"""
+    <form class="newtask" method="post" action="/api/tasks">
+      <h3>Nueva tarea</h3>
+      <p class="sub">WAOS elige el agente según sus capacidades y los límites de la unidad.</p>
+      <label for="title">¿Qué hay que hacer?</label>
+      <input id="title" name="title" required placeholder="Revisar el flujo de login" />
+      <label for="unit">Unidad</label>
+      <select id="unit" name="unit">{unit_options}</select>
+      <label for="capability">Capacidad necesaria</label>
+      <select id="capability" name="capability"></select>
+      <button type="submit">Asignar agente</button>
+    </form>"""
+
+
+def _flash_html():
+    """El servidor redirige con ?creada= / ?cerrada= / ?error=; se pinta en el cliente."""
+    return '<div id="flash"></div>'
 
 
 def _connector_chip(connector):
@@ -314,7 +437,14 @@ def _render_snapshot(data, output_path):
     )
 
     payload = json.dumps(
-        {"agents": agents_by_id, "stateStyle": STATE_STYLE},
+        {
+            "agents": agents_by_id,
+            "stateStyle": STATE_STYLE,
+            "serverMode": bool(data.get("serverMode")),
+            "capabilitiesByUnit": {
+                u["id"]: u.get("requestableCapabilities", []) for u in org["units"]
+            },
+        },
         ensure_ascii=False,
     )
 
@@ -341,8 +471,26 @@ def _render_snapshot(data, output_path):
   </div>
 
   {banner}
+  {_flash_html()}
   <div class="tiles">{tiles_html}</div>
   <div class="legend">{legend}</div>
+
+  <h2>Tareas</h2>
+  <div class="task-grid">
+    <section id="task-list">{_tasks_html(data, agents_by_id)}</section>
+    <aside>{_new_task_form(data)}</aside>
+  </div>
+
+  <dialog id="briefing-dialog">
+    <header>
+      <strong>Briefing para Claude Code</strong>
+      <span>
+        <button id="briefing-copy">Copiar</button>
+        <button id="briefing-close">Cerrar</button>
+      </span>
+    </header>
+    <pre id="briefing-text"></pre>
+  </dialog>
 
   <h2>Organización</h2>
   <div class="layout">
@@ -456,6 +604,80 @@ function renderAgent(id) {{
 document.querySelectorAll('.agent-row').forEach((el) => {{
   el.addEventListener('click', () => renderAgent(el.dataset.agent));
 }});
+
+// ---------------------------------------------------------------- tareas
+
+// Antigüedad calculada en el cliente: si se incrustara en el HTML quedaría
+// congelada en el momento de generarlo.
+function humanAge(iso) {{
+  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  if (minutes < 60) return `${{minutes}} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${{hours}} h`;
+  return `${{Math.round(hours / 24)}} d`;
+}}
+document.querySelectorAll('.age').forEach((el) => {{
+  el.textContent = humanAge(el.dataset.since);
+}});
+
+// Mensaje tras el redirect del servidor (POST → redirect → GET).
+const params = new URLSearchParams(location.search);
+const flash = document.getElementById('flash');
+if (params.get('creada')) {{
+  flash.innerHTML = `<div class="flash ok">Tarea <strong>${{esc(params.get('creada'))}}</strong> creada y asignada. Abre su briefing y pégalo en Claude Code.</div>`;
+}} else if (params.get('cerrada')) {{
+  flash.innerHTML = `<div class="flash ok">Tarea <strong>${{esc(params.get('cerrada'))}}</strong> cerrada.</div>`;
+}} else if (params.get('error')) {{
+  flash.innerHTML = `<div class="flash bad">No se pudo asignar: ${{esc(params.get('error'))}}</div>`;
+}}
+
+// El selector de capacidad solo ofrece lo que la política de la unidad permite.
+const unitSelect = document.getElementById('unit');
+const capabilitySelect = document.getElementById('capability');
+function refreshCapabilities() {{
+  const options = DATA.capabilitiesByUnit[unitSelect.value] || [];
+  capabilitySelect.innerHTML = options
+    .map((c) => `<option value="${{esc(c.capability)}}">${{esc(c.capability)}}${{c.granted ? '' : ' (requiere aprobación)'}}</option>`)
+    .join('') || '<option value="">Esta unidad no admite ninguna capacidad</option>';
+}}
+if (unitSelect && capabilitySelect) {{
+  unitSelect.addEventListener('change', refreshCapabilities);
+  refreshCapabilities();
+}}
+
+const dialog = document.getElementById('briefing-dialog');
+const briefingText = document.getElementById('briefing-text');
+
+document.querySelectorAll('[data-briefing]').forEach((el) => {{
+  el.addEventListener('click', async () => {{
+    briefingText.textContent = 'Cargando…';
+    dialog.showModal();
+    try {{
+      const res = await fetch(`/api/tasks/${{encodeURIComponent(el.dataset.briefing)}}/briefing`);
+      briefingText.textContent = await res.text();
+    }} catch (err) {{
+      briefingText.textContent = `No se pudo obtener el briefing: ${{err.message}}`;
+    }}
+  }});
+}});
+
+document.getElementById('briefing-close')?.addEventListener('click', () => dialog.close());
+document.getElementById('briefing-copy')?.addEventListener('click', async (e) => {{
+  await navigator.clipboard.writeText(briefingText.textContent);
+  e.target.textContent = 'Copiado';
+  setTimeout(() => {{ e.target.textContent = 'Copiar'; }}, 1500);
+}});
+
+// Auto-refresco solo en modo servidor. Se salta el ciclo si hay un campo con
+// foco o el diálogo abierto: recargar borraría lo que se está escribiendo.
+if (DATA.serverMode) {{
+  setInterval(() => {{
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (dialog.open) return;
+    location.replace(location.pathname);
+  }}, 15000);
+}}
 </script>
 </body>
 </html>

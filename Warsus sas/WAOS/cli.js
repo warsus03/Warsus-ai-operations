@@ -7,13 +7,17 @@
  *   node "Warsus sas/WAOS/cli.js" <comando> [opciones]
  */
 
+const paths = require('./lib/paths');
+paths.loadEnvFile();
+
 const registry = require('./lib/registry');
 const telemetry = require('./lib/telemetry');
 const snapshot = require('./lib/snapshot');
 const connectors = require('./lib/connectors');
 const social = require('./lib/social');
 const memory = require('./lib/memory');
-const paths = require('./lib/paths');
+const assign = require('./lib/assign');
+const briefing = require('./lib/briefing');
 
 const COLORS = { reset: '\x1b[0m', dim: '\x1b[2m', bold: '\x1b[1m', red: '\x1b[31m', green: '\x1b[32m', yellow: '\x1b[33m', cyan: '\x1b[36m' };
 const c = (color, text) => (process.stdout.isTTY ? `${COLORS[color]}${text}${COLORS.reset}` : text);
@@ -240,6 +244,55 @@ function scanSecrets() {
   return hits;
 }
 
+function cmdTask(args) {
+  const title = args._.slice(1).join(' ') || args.title;
+  if (!title || !args.unit || !args.capability) {
+    return fail('Uso: cli.js task "<titulo>" --unit <unidad> --capability <capacidad>');
+  }
+
+  const server = require('./server');
+  const result = server.createTask({ title, unit: args.unit, capability: args.capability });
+
+  if (!result.ok) {
+    console.error(c('red', `✕ No se asignó: ${result.decision.reason}`));
+    if (result.decision.approvers?.length) {
+      console.log(c('dim', `  Pueden aprobarla: ${result.decision.approvers.map((a) => a.role).join(', ')}`));
+    }
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log(c('green', `✓ ${result.taskId} → ${result.decision.agent.role}`));
+  console.log(c('dim', `  ${result.decision.reason}`));
+  console.log(`\nObtén el prompt con:\n  node "Warsus sas/WAOS/cli.js" brief ${result.taskId}\n`);
+}
+
+function cmdBrief(args) {
+  const taskId = args._[1];
+  if (!taskId) return fail('Uso: cli.js brief <taskId>');
+  const result = briefing.build(taskId);
+  if (!result.ok) return fail(result.reason);
+  console.log(result.text);
+}
+
+function cmdTasks(args) {
+  const tasks = memory.tasks();
+  if (args.json) return console.log(JSON.stringify(tasks, null, 2));
+  if (!tasks.length) return console.log(c('dim', '\nSin tareas registradas.\n'));
+
+  console.log();
+  for (const task of tasks) {
+    const color = task.completed ? 'dim' : task.failed ? 'red' : 'cyan';
+    console.log(`${c(color, task.id.padEnd(10))} ${task.status.padEnd(10)} ${task.title || '(sin título)'}`);
+    console.log(c('dim', `           ${task.assignedTo || 'sin asignar'} · ${task.capability || 'sin capacidad'} · ${task.events} evento(s)`));
+  }
+  console.log();
+}
+
+function cmdServe(args) {
+  require('./server').start(args.port ? Number(args.port) : undefined);
+}
+
 function cmdSnapshot(args) {
   const { path: out, snapshot: snap } = snapshot.write(args);
   console.log(c('green', `✓ snapshot escrito en ${out}`));
@@ -260,6 +313,12 @@ function usage() {
   console.log(`
 ${c('bold', 'WAOS — Warsus AI Operations')}
 
+  serve [--port 4300]         Panel de tareas en http://localhost:4300
+  task "<titulo>" --unit <u> --capability <c>
+                              Crea una tarea y asigna el agente adecuado
+  brief <taskId>              Prompt listo para pegar en Claude Code
+  tasks [--json]              Bandeja de tareas
+
   status                      Panorama de la organización
   agents [--unit] [--department] [--state] [--capability] [--json]
   agent <agentId>             Ficha completa de un agente
@@ -275,6 +334,10 @@ ${c('bold', 'WAOS — Warsus AI Operations')}
 }
 
 const COMMANDS = {
+  serve: cmdServe,
+  task: cmdTask,
+  tasks: cmdTasks,
+  brief: cmdBrief,
   status: cmdStatus,
   agents: cmdAgents,
   agent: cmdAgent,

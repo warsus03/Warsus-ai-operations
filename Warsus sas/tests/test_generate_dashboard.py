@@ -121,6 +121,81 @@ class SnapshotDashboardTests(unittest.TestCase):
         self.assertIn("not-activated", html)
 
 
+class TaskPanelTests(unittest.TestCase):
+    """Panel de tareas: lo que faltaba en la Fase 1."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.base = build_snapshot()
+
+    def render(self, snapshot):
+        tmpdir = tempfile.mkdtemp()
+        source = Path(tmpdir) / "snapshot.json"
+        output = Path(tmpdir) / "dashboard.html"
+        source.write_text(json.dumps(snapshot), encoding="utf-8")
+        generate_dashboard.generate_dashboard(source, output)
+        return output.read_text(encoding="utf-8")
+
+    def with_tasks(self, server_mode):
+        snapshot = json.loads(json.dumps(self.base))
+        snapshot["serverMode"] = server_mode
+        agent_id = next(a["id"] for a in snapshot["agents"] if a["unit"] == "mudarme-d1a")
+        snapshot["tasks"] = [
+            {
+                "id": "T-1",
+                "title": "Revisar el flujo de login",
+                "status": "en curso",
+                "completed": False,
+                "failed": False,
+                "assignedTo": agent_id,
+                "unit": "mudarme-d1a",
+                "capability": "review_code",
+                "agents": [agent_id],
+                "events": 2,
+                "startedAt": "2026-08-08T20:00:00.000Z",
+                "lastEventAt": "2026-08-08T20:05:00.000Z",
+                "mode": "REAL",
+            }
+        ]
+        return snapshot
+
+    def test_tasks_are_listed_with_agent_and_state(self):
+        html = self.render(self.with_tasks(server_mode=True))
+        self.assertIn("Revisar el flujo de login", html)
+        self.assertIn("T-1", html)
+        self.assertIn("review_code", html)
+        self.assertIn("en curso", html)
+
+    def test_age_is_computed_in_the_browser_not_frozen_in_html(self):
+        html = self.render(self.with_tasks(server_mode=True))
+        self.assertIn('data-since="2026-08-08T20:00:00.000Z"', html)
+
+    def test_form_only_appears_when_served_by_the_server(self):
+        served = self.render(self.with_tasks(server_mode=True))
+        self.assertIn('action="/api/tasks"', served)
+        self.assertIn("Asignar agente", served)
+
+        static = self.render(self.with_tasks(server_mode=False))
+        self.assertNotIn('action="/api/tasks"', static)
+        self.assertIn("waos:serve", static)
+
+    def test_capability_options_exclude_what_the_unit_denies(self):
+        """El formulario no puede ofrecer algo que la política deniega."""
+        html = self.render(self.with_tasks(server_mode=True))
+        payload_start = html.index("const DATA = ")
+        payload = json.loads(html[payload_start + len("const DATA = ") : html.index(";\n", payload_start)])
+        redes = [c["capability"] for c in payload["capabilitiesByUnit"]["redes-sociales"]]
+        for forbidden in ["read_code", "write_code", "run_tests", "firebase"]:
+            self.assertNotIn(forbidden, redes)
+        self.assertIn("marketing", redes)
+
+    def test_empty_inbox_says_so_instead_of_inventing_tasks(self):
+        snapshot = json.loads(json.dumps(self.base))
+        snapshot["tasks"] = []
+        html = self.render(snapshot)
+        self.assertIn("Todavía no hay tareas", html)
+
+
 class RenderBoardTests(unittest.TestCase):
     """El board heredado debe declararse como DEMO de forma visible."""
 

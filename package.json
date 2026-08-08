@@ -5,6 +5,10 @@
   "description": "WAOS — Warsus AI Operations. Sistema operativo corporativo de Warsus SAS.",
   "scripts": {
     "waos": "node 'Warsus sas/WAOS/cli.js'",
+    "waos:serve": "node 'Warsus sas/WAOS/server.js'",
+    "waos:task": "node 'Warsus sas/WAOS/cli.js' task",
+    "waos:tasks": "node 'Warsus sas/WAOS/cli.js' tasks",
+    "waos:brief": "node 'Warsus sas/WAOS/cli.js' brief",
     "waos:status": "node 'Warsus sas/WAOS/cli.js' status",
     "waos:agents": "node 'Warsus sas/WAOS/cli.js' agents",
     "waos:events": "node 'Warsus sas/WAOS/cli.js' events",

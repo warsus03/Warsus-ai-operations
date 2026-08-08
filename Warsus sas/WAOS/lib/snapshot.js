@@ -16,6 +16,7 @@ const telemetry = require('./telemetry');
 const connectors = require('./connectors');
 const social = require('./social');
 const memory = require('./memory');
+const assign = require('./assign');
 const { STATES } = require('./state');
 
 function countStates(agents) {
@@ -53,6 +54,8 @@ function build(options = {}) {
         denied: policy.denied,
         rationale: policy.rationale,
       },
+      // Qué se le puede pedir a esta unidad: alimenta el formulario de tareas.
+      requestableCapabilities: assign.availableCapabilities(unitId, options),
       connector: connector && {
         id: connector.id,
         status: connector.status,
@@ -74,6 +77,10 @@ function build(options = {}) {
 
   return {
     generatedAt: new Date().toISOString(),
+    // El dashboard estático no puede crear tareas: sin servidor no hay dónde
+    // escribirlas. Este indicador decide si se muestra el formulario o la nota
+    // de cómo arrancar el servidor.
+    serverMode: options.serverMode === true,
     dataIntegrity: {
       _doc: 'Separación explícita REAL / DEMO. Ningún indicador mezcla ambos.',
       totalAgentsDefined: agents.length,

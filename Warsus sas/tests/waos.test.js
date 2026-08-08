@@ -331,6 +331,222 @@ test('los cuatro niveles de memoria estan presentes y separados', () => {
   assert.ok('tarea' in levels);
 });
 
+// ---------------------------------------------------------------- asignación
+
+const assign = require('../WAOS/lib/assign.js');
+const briefing = require('../WAOS/lib/briefing.js');
+const memory = require('../WAOS/lib/memory.js');
+const server = require('../WAOS/server.js');
+
+test('la asignacion es determinista', () => {
+  const request = { title: 'Revisar el flujo de login', unit: 'mudarme-d1a', capability: 'review_code' };
+  const first = assign.assign(request);
+  const second = assign.assign(request);
+  assert.equal(first.assigned, true);
+  assert.equal(first.agent.id, second.agent.id, 'la misma entrada debe dar el mismo agente');
+  assert.equal(first.reason, second.reason);
+});
+
+test('una tarea de codigo en redes-sociales no se asigna y cita la politica', () => {
+  const result = assign.assign({ title: 'Leer el backend', unit: 'redes-sociales', capability: 'read_code' });
+  assert.equal(result.assigned, false);
+  assert.equal(result.agent, null);
+  assert.equal(result.blockedBy, 'politica-de-unidad');
+  assert.match(result.reason, /denegada para la unidad/);
+});
+
+test('write_code devuelve requiresApproval y nombra a los aprobadores', () => {
+  const result = assign.assign({ title: 'Corregir bug', unit: 'cotizaciones-saas', capability: 'write_code' });
+  assert.equal(result.assigned, false);
+  assert.equal(result.requiresApproval, true);
+  assert.ok(result.approvers.length > 0, 'debe listar quién puede aprobar');
+  for (const approver of result.approvers) {
+    assert.ok(['executive', 'director'].includes(approver.authority));
+  }
+});
+
+test('una capacidad o unidad inexistente se rechaza con explicacion', () => {
+  const badCapability = assign.assign({ title: 't', unit: 'mudarme-d1a', capability: 'volar' });
+  assert.equal(badCapability.assigned, false);
+  assert.match(badCapability.reason, /Capacidad desconocida/);
+
+  const badUnit = assign.assign({ title: 't', unit: 'no-existe', capability: 'read_code' });
+  assert.equal(badUnit.assigned, false);
+  assert.match(badUnit.reason, /no existe/);
+
+  const noTitle = assign.assign({ title: '  ', unit: 'mudarme-d1a', capability: 'read_code' });
+  assert.equal(noTitle.assigned, false);
+});
+
+test('availableCapabilities nunca ofrece lo que la unidad tiene denegado', () => {
+  const redes = assign.availableCapabilities('redes-sociales').map((c) => c.capability);
+  for (const forbidden of ['read_code', 'write_code', 'run_tests', 'review_code', 'firebase']) {
+    assert.ok(!redes.includes(forbidden), `redes-sociales no debe poder pedir ${forbidden}`);
+  }
+  assert.ok(redes.includes('marketing'));
+});
+
+// ---------------------------------------------------------------- ciclo de tarea
+
+/** Aísla el log real: las pruebas no deben inyectar actividad en el sistema. */
+function withTempLog(fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'waos-task-'));
+  const logPath = path.join(dir, 'events.jsonl');
+  const original = waos.paths.EVENTS_LOG;
+  Object.defineProperty(waos.paths, 'EVENTS_LOG', { value: logPath, configurable: true, writable: true });
+  try {
+    return fn(logPath);
+  } finally {
+    Object.defineProperty(waos.paths, 'EVENTS_LOG', { value: original, configurable: true, writable: true });
+  }
+}
+
+test('el ciclo completo de una tarea queda registrado en la telemetria', () => {
+  withTempLog(() => {
+    const created = server.createTask({
+      title: 'Revisar el flujo de login',
+      unit: 'mudarme-d1a',
+      capability: 'review_code',
+    });
+    assert.equal(created.ok, true);
+    assert.equal(created.taskId, 'T-1');
+
+    const events = telemetry.readEvents();
+    assert.deepEqual(events.map((e) => e.type), ['task_created', 'task_assigned']);
+
+    // El agente asignado debe mostrar la tarea como actual.
+    const { agents } = registry.loadRegistry();
+    const agent = agents.find((a) => a.id === created.decision.agent.id);
+    assert.ok(agent.currentTask, 'el agente debe tener tarea actual');
+    assert.equal(agent.currentTask.id, 'T-1');
+
+    const closed = server.completeTask('T-1', { detail: 'revisado' });
+    assert.equal(closed.ok, true);
+
+    const task = memory.tasks().find((t) => t.id === 'T-1');
+    assert.equal(task.completed, true);
+    assert.equal(task.status, 'cerrada');
+    assert.equal(task.assignedTo, created.decision.agent.id);
+  });
+});
+
+test('no se crea la tarea si nadie puede tomarla', () => {
+  withTempLog(() => {
+    const result = server.createTask({ title: 'Leer codigo', unit: 'redes-sociales', capability: 'read_code' });
+    assert.equal(result.ok, false);
+    assert.equal(telemetry.readEvents().length, 0, 'no debe quedar ningún evento de una tarea rechazada');
+  });
+});
+
+test('los IDs de tarea no se repiten', () => {
+  withTempLog(() => {
+    const ids = [];
+    for (let i = 0; i < 3; i += 1) {
+      ids.push(server.createTask({ title: `Tarea ${i}`, unit: 'mudarme-d1a', capability: 'docs' }).taskId);
+    }
+    assert.deepEqual(ids, ['T-1', 'T-2', 'T-3']);
+  });
+});
+
+test('completar una tarea inexistente falla en vez de inventarla', () => {
+  withTempLog(() => {
+    const result = server.completeTask('T-999', {});
+    assert.equal(result.ok, false);
+    assert.match(result.reason, /no existe/);
+  });
+});
+
+test('una tarea cuyo ultimo evento es test_passed cuenta como cerrada', () => {
+  withTempLog((logPath) => {
+    telemetry.emit({ type: 'test_started', agentId: 'system', taskId: 'S-1', mode: 'REAL' }, { logPath });
+    telemetry.emit({ type: 'test_passed', agentId: 'system', taskId: 'S-1', mode: 'REAL' }, { logPath });
+    const task = memory.tasks().find((t) => t.id === 'S-1');
+    assert.equal(task.completed, true);
+    assert.equal(task.status, 'cerrada');
+  });
+});
+
+// ---------------------------------------------------------------- briefing
+
+test('el briefing incluye las tres listas de capacidades del agente', () => {
+  withTempLog(() => {
+    const created = server.createTask({ title: 'Revisar login', unit: 'mudarme-d1a', capability: 'review_code' });
+    const result = briefing.build(created.taskId);
+    assert.equal(result.ok, true);
+
+    assert.match(result.text, /Puedes \.+ .*review_code/);
+    assert.match(result.text, /Requiere aprobación/);
+    assert.match(result.text, /Prohibido/);
+    assert.match(result.text, /CONTROL DE CAMBIOS/);
+    assert.ok(result.text.includes(created.decision.agent.id));
+    // Los comandos de cierre son lo que devuelve la actividad real a WAOS.
+    assert.match(result.text, /emit task_completed/);
+  });
+});
+
+test('el briefing avisa cuando la app no esta conectada en vez de inventar la ruta', () => {
+  withTempLog(() => {
+    const created = server.createTask({ title: 'Revisar login', unit: 'mudarme-d1a', capability: 'read_code' });
+    const result = briefing.build(created.taskId, { env: {} });
+    assert.match(result.text, /APLICACIÓN NO CONECTADA/);
+    assert.match(result.text, /No inventes la ruta/);
+  });
+});
+
+test('el briefing nunca contiene el valor de una credencial', () => {
+  withTempLog(() => {
+    const created = server.createTask({ title: 'Revisar login', unit: 'mudarme-d1a', capability: 'read_code' });
+    const env = { INSTAGRAM_ACCESS_TOKEN: 'TOKEN-SECRETO-NO-DEBE-APARECER', WAOS_MUDARME_APP_PATH: waos.paths.REPO_ROOT };
+    const result = briefing.build(created.taskId, { env });
+    assert.ok(!result.text.includes('TOKEN-SECRETO-NO-DEBE-APARECER'));
+  });
+});
+
+test('un briefing de una tarea inexistente falla con motivo', () => {
+  const result = briefing.build('T-inexistente');
+  assert.equal(result.ok, false);
+  assert.match(result.reason, /no existe/);
+});
+
+// ---------------------------------------------------------------- servidor
+
+test('el servidor solo escucha en 127.0.0.1', async () => {
+  assert.equal(server.HOST, '127.0.0.1');
+
+  const instance = server.createServer();
+  await new Promise((resolve) => instance.listen(0, server.HOST, resolve));
+  const address = instance.address();
+  assert.equal(address.address, '127.0.0.1');
+
+  const res = await fetch(`http://127.0.0.1:${address.port}/api/snapshot`);
+  assert.equal(res.status, 200);
+  const snap = await res.json();
+  assert.equal(snap.serverMode, true);
+  assert.equal(snap.agents.length, 74);
+
+  const missing = await fetch(`http://127.0.0.1:${address.port}/ruta/inventada`);
+  assert.equal(missing.status, 404);
+
+  await new Promise((resolve) => instance.close(resolve));
+});
+
+// ---------------------------------------------------------------- .env
+
+test('loadEnvFile no pisa variables ya definidas y ignora placeholders', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'waos-env-'));
+  const file = path.join(dir, '.env');
+  fs.writeFileSync(file, ['# comentario', 'YA_DEFINIDA=del-archivo', 'NUEVA=valor', 'VACIA=', 'PLACEHOLDER=#', 'CON_COMILLAS="entre comillas"'].join('\n'));
+
+  const env = { YA_DEFINIDA: 'del-entorno' };
+  waos.paths.loadEnvFile(file, env);
+
+  assert.equal(env.YA_DEFINIDA, 'del-entorno', 'el entorno debe ganar al archivo');
+  assert.equal(env.NUEVA, 'valor');
+  assert.equal(env.CON_COMILLAS, 'entre comillas');
+  assert.equal(env.VACIA, undefined);
+  assert.equal(env.PLACEHOLDER, undefined, 'un "#" sin rellenar no es un valor');
+});
+
 // ---------------------------------------------------------------- seguridad
 
 test('no hay credenciales reales en el arbol del repositorio', () => {
