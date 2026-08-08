@@ -1,0 +1,13 @@
+{
+  "companyName": "Warsus SAS",
+  "ceo": "Warsus",
+  "vision": "Automatización integral de operaciones empresariales",
+  "status": "ready-to-build",
+  "businessUnits": [
+    "mudarme-d1a",
+    "cotizaciones-saas",
+    "redes-sociales"
+  ],
+  "agentCount": 46,
+  "framework": "waos"
+}

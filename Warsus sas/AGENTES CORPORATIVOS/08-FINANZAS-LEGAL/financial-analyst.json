@@ -1,0 +1,8 @@
+{
+  "name": "financial-analyst",
+  "role": "Financial Analyst",
+  "department": "Finanzas y Legal",
+  "status": "activo",
+  "description": "Evalúa riesgo financiero y métricas de rendimiento.",
+  "business": "corporate"
+}

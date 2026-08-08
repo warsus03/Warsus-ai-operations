@@ -1,0 +1,15 @@
+{
+  "company": "Warsus SAS",
+  "values": [
+    "automatización",
+    "documentación",
+    "escalabilidad",
+    "calidad",
+    "seguridad"
+  ],
+  "notes": [
+    "El sistema debe ser modular.",
+    "Los agentes deben tener roles claros.",
+    "La memoria corporativa debe mantenerse actualizada."
+  ]
+}

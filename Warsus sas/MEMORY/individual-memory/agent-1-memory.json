@@ -1,0 +1,12 @@
+{
+  "agent": "warsus-ops",
+  "focus": [
+    "operaciones",
+    "automatización",
+    "documentación"
+  ],
+  "notes": [
+    "Mantener la estructura organizada.",
+    "Validar cambios antes de cerrarlos."
+  ]
+}

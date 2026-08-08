@@ -1,0 +1,10 @@
+{
+  "business": "mudarme-d1a",
+  "agents": [
+    { "name": "project-manager", "role": "Project Manager", "status": "activo" },
+    { "name": "product-owner", "role": "Product Owner", "status": "activo" },
+    { "name": "arquitecto-software", "role": "Arquitecto de Software", "status": "activo" },
+    { "name": "react-senior", "role": "React Senior", "status": "activo" },
+    { "name": "firebase-expert", "role": "Firebase Expert", "status": "activo" }
+  ]
+}

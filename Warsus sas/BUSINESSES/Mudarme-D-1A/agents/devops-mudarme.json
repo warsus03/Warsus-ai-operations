@@ -1,0 +1,8 @@
+{
+  "name": "devops-mudarme",
+  "role": "DevOps Mudarme",
+  "business": "mudarme-d1a",
+  "status": "activo",
+  "description": "Administra despliegues y soporte operativo del negocio.",
+  "department": "Ingeniería"
+}

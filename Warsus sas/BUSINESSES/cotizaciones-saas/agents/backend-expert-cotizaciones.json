@@ -1,0 +1,8 @@
+{
+  "name": "backend-expert-cotizaciones",
+  "role": "Backend Expert Cotizaciones",
+  "business": "cotizaciones-saas",
+  "status": "activo",
+  "description": "Construye servicios y lógica para el negocio de cotizaciones.",
+  "department": "Ingeniería"
+}

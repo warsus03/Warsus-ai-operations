@@ -1,0 +1,10 @@
+{
+  "business": "cotizaciones-saas",
+  "agents": [
+    { "name": "product-manager", "role": "Product Manager", "status": "activo" },
+    { "name": "arquitecto-software", "role": "Arquitecto de Software", "status": "activo" },
+    { "name": "react-expert", "role": "React Expert", "status": "activo" },
+    { "name": "firebase-expert", "role": "Firebase Expert", "status": "activo" },
+    { "name": "backend-expert", "role": "Backend Expert", "status": "activo" }
+  ]
+}

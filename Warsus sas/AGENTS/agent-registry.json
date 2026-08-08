@@ -1,0 +1,28 @@
+{
+  "agents": [
+    {
+      "name": "warsus-ops",
+      "role": "Operaciones y automatización",
+      "business": "corporate",
+      "status": "activo"
+    },
+    {
+      "name": "project-manager",
+      "role": "Project Manager",
+      "business": "mudarme-d1a",
+      "status": "activo"
+    },
+    {
+      "name": "product-manager",
+      "role": "Product Manager",
+      "business": "cotizaciones-saas",
+      "status": "activo"
+    },
+    {
+      "name": "director-marketing",
+      "role": "Director Marketing",
+      "business": "redes-sociales",
+      "status": "activo"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Secrets and local runtime files
+*.pem
+*.key
+*.p12
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+{
+  "name": "rag-knowledge-engineer",
+  "role": "RAG Knowledge Engineer",
+  "department": "Inteligencia Artificial",
+  "status": "activo",
+  "description": "Estructura conocimiento y recuperación contextual.",
+  "business": "corporate"
+}

@@ -1,0 +1,74 @@
+{
+  "title": "Warsus SAS - Centro de Operaciones",
+  "summary": {
+    "ceo": "Warsus",
+    "businessUnits": 3,
+    "activeAgents": 46,
+    "pendingTasks": 7,
+    "priority": "Alta"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Revisar estrategia de crecimiento",
+      "priority": "Alta",
+      "owner": "CEO",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T-002",
+      "title": "Aprobar roadmap de Cotizaciones SaaS",
+      "priority": "Alta",
+      "owner": "PM Cotizaciones",
+      "status": "En progreso"
+    },
+    {
+      "id": "T-003",
+      "title": "Preparar contenido de redes",
+      "priority": "Media",
+      "owner": "Director Redes",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T-004",
+      "title": "Validar mejoras operativas de Mudarme",
+      "priority": "Media",
+      "owner": "Operations Manager",
+      "status": "Pendiente"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Nueva feature",
+      "business": "Cotizaciones SaaS",
+      "steps": ["Priorizar", "Diseñar", "Desarrollar", "Validar", "Desplegar"]
+    },
+    {
+      "name": "Optimización de negocio",
+      "business": "Mudarme",
+      "steps": ["Analizar", "Proponer", "Ejecutar", "Medir", "Cerrar"]
+    },
+    {
+      "name": "Campaña de redes",
+      "business": "Redes Sociales",
+      "steps": ["Planificar", "Crear", "Publicar", "Monitorear", "Optimizar"]
+    }
+  ],
+  "agents": [
+    {
+      "name": "Warsus Ops",
+      "role": "Operaciones",
+      "status": "activo"
+    },
+    {
+      "name": "Principal Software Engineer",
+      "role": "Ingeniería",
+      "status": "activo"
+    },
+    {
+      "name": "Marketing Director",
+      "role": "Marketing",
+      "status": "activo"
+    }
+  ]
+}

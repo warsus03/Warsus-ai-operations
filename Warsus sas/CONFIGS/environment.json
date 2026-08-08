@@ -1,0 +1,6 @@
+{
+  "environment": "development",
+  "appName": "Warsus SAS",
+  "dashboardPath": "Warsus sas/agents/dashboard.html",
+  "agentManifestPath": "Warsus sas/agents/manifest.json"
+}

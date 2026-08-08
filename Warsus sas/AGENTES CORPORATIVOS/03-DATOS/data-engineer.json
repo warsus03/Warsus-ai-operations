@@ -1,0 +1,8 @@
+{
+  "name": "data-engineer",
+  "role": "Data Engineer",
+  "department": "Datos",
+  "status": "activo",
+  "description": "Construye pipelines y procesos de integración de datos.",
+  "business": "corporate"
+}

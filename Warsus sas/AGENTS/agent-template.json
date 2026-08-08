@@ -1,0 +1,15 @@
+{
+  "name": "agent-name",
+  "role": "Rol del agente",
+  "business": "unidad-de-negocio",
+  "status": "activo",
+  "description": "Descripción breve del propósito del agente.",
+  "responsibilities": [],
+  "tools": [],
+  "memory": {
+    "corporate": true,
+    "business": true,
+    "team": true,
+    "individual": true
+  }
+}

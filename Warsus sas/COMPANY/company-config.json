@@ -1,0 +1,17 @@
+{
+  "companyName": "Warsus SAS",
+  "vision": "Automatización integral de operaciones",
+  "mission": "Ejecutar estrategia corporativa sin fricción",
+  "ceo": "Sistema AI Distribuido",
+  "businessUnits": [
+    "mudarme-d1a",
+    "cotizaciones-saas",
+    "redes-sociales"
+  ],
+  "standards": {
+    "documentation": true,
+    "memory": true,
+    "audit": true,
+    "secretsProtection": true
+  }
+}

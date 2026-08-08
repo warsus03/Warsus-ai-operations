@@ -1,0 +1,7 @@
+{
+  "documentation": true,
+  "memoryRequired": true,
+  "auditRequired": true,
+  "securityRequired": true,
+  "qualityTarget": "high"
+}

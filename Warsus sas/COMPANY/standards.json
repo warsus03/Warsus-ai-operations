@@ -1,0 +1,14 @@
+{
+  "documentation": {
+    "required": true,
+    "language": "es"
+  },
+  "quality": {
+    "reviewRequired": true,
+    "testsRequired": true
+  },
+  "security": {
+    "noSecretsInRepo": true,
+    "envExampleRequired": true
+  }
+}

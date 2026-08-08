@@ -1,0 +1,8 @@
+{
+  "name": "pm-cotizaciones",
+  "role": "PM Cotizaciones",
+  "business": "cotizaciones-saas",
+  "status": "activo",
+  "description": "Coordina iniciativas de cotizaciones y entregables del negocio.",
+  "department": "Operaciones"
+}

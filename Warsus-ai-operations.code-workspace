@@ -1,0 +1,22 @@
+{
+  "folders": [
+    {
+      "path": "/workspaces/Warsus-ai-operations",
+      "name": "Warsus-ai-operations"
+    },
+    {
+      "path": "/workspaces/Warsus-ai-operations/Warsus sas/BUSINESSES/mudarme-d1a",
+      "name": "Mudarme D'1A"
+    },
+    {
+      "path": "/workspaces/Warsus-ai-operations/Warsus sas/BUSINESSES/cotizaciones-saas",
+      "name": "Cotizaciones SaaS"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/.git": true,
+      "**/node_modules": true
+    }
+  }
+}

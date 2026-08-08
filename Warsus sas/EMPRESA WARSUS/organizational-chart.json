@@ -1,0 +1,38 @@
+{
+  "company": "Warsus SAS",
+  "ceo": "Warsus",
+  "departments": [
+    {
+      "name": "Ingeniería",
+      "agents": 12
+    },
+    {
+      "name": "Inteligencia Artificial",
+      "agents": 6
+    },
+    {
+      "name": "Datos",
+      "agents": 5
+    },
+    {
+      "name": "Producto",
+      "agents": 5
+    },
+    {
+      "name": "Marketing",
+      "agents": 6
+    },
+    {
+      "name": "Comercial",
+      "agents": 4
+    },
+    {
+      "name": "Operaciones",
+      "agents": 4
+    },
+    {
+      "name": "Finanzas y Legal",
+      "agents": 4
+    }
+  ]
+}

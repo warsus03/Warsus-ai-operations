@@ -1,0 +1,8 @@
+{
+  "name": "product-owner",
+  "role": "Product Owner",
+  "department": "Producto",
+  "status": "activo",
+  "description": "Representa necesidades del negocio y define prioridades.",
+  "business": "corporate"
+}

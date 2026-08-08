@@ -1,0 +1,17 @@
+{
+  "business": "cotizaciones-saas",
+  "name": "Cotizaciones SaaS",
+  "status": "activo",
+  "focus": [
+    "ventas",
+    "automatización",
+    "cotizaciones"
+  ],
+  "agents": [
+    "product-manager",
+    "arquitecto-software",
+    "react-expert",
+    "firebase-expert",
+    "backend-expert"
+  ]
+}

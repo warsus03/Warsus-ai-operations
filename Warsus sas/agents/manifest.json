@@ -1,0 +1,39 @@
+{
+  "project": "Warsus SAS",
+  "dashboardTitle": "Dashboard de agentes Warsus SAS",
+  "agents": [
+    {
+      "name": "warsus-ops",
+      "role": "Operaciones y automatización",
+      "status": "activo",
+      "description": "Coordina procesos, documentación y organización de agentes.",
+      "focus": [
+        "Operaciones",
+        "Automatización",
+        "Documentación"
+      ]
+    },
+    {
+      "name": "warsus-analyst",
+      "role": "Análisis y mejora continua",
+      "status": "pendiente",
+      "description": "Analiza métricas, procesos y oportunidades de mejora.",
+      "focus": [
+        "Análisis",
+        "Mejora",
+        "Reportes"
+      ]
+    },
+    {
+      "name": "warsus-guardian",
+      "role": "Seguridad y cumplimiento",
+      "status": "pendiente",
+      "description": "Supervisa buenas prácticas y control de secretos.",
+      "focus": [
+        "Seguridad",
+        "Cumplimiento",
+        "Gestión de secretos"
+      ]
+    }
+  ]
+}

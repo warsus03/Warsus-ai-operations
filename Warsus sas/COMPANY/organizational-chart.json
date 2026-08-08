@@ -1,0 +1,26 @@
+{
+  "organization": {
+    "name": "Warsus SAS",
+    "levels": [
+      {
+        "level": "executive",
+        "title": "CEO",
+        "name": "Sistema AI Distribuido"
+      },
+      {
+        "level": "operations",
+        "title": "Warsus Ops",
+        "name": "Operaciones y automatización"
+      },
+      {
+        "level": "business",
+        "title": "Unidades de negocio",
+        "names": [
+          "Mudarme D'1A",
+          "Cotizaciones SaaS",
+          "Redes Sociales"
+        ]
+      }
+    ]
+  }
+}

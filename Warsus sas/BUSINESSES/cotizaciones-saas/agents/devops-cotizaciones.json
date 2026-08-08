@@ -1,0 +1,8 @@
+{
+  "name": "devops-cotizaciones",
+  "role": "DevOps Cotizaciones",
+  "business": "cotizaciones-saas",
+  "status": "activo",
+  "description": "Administra despliegues y operación del negocio.",
+  "department": "Ingeniería"
+}

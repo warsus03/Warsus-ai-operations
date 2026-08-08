@@ -1,0 +1,8 @@
+{
+  "name": "operations-manager",
+  "role": "Operations Manager",
+  "department": "Operaciones",
+  "status": "activo",
+  "description": "Coordina procesos y ejecuta mejoras operativas.",
+  "business": "corporate"
+}

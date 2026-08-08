@@ -1,0 +1,10 @@
+{
+  "name": "warsus-ai-operations",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "generate-dashboard": "python3 scripts/generate_dashboard.py",
+    "render-board": "python3 scripts/render_board.py",
+    "test": "python3 -m unittest discover -s 'Warsus sas/tests' -v"
+  }
+}

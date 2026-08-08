@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard de agentes Warsus SAS</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f5f7fb; color: #172033; }
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+    h1 { margin-bottom: 0.5rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .card { background: white; border-radius: 12px; padding: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .card h3 { margin-top: 0; color: #174ea6; }
+    ul { padding-left: 1.2rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Warsus SAS</h1>
+    <p>Vista general de agentes operativos y pendientes.</p>
+    <section class="cards">
+            <article class="card">
+              <h3>warsus-ops</h3>
+              <p><strong>Rol:</strong> Operaciones y automatización</p>
+              <p><strong>Estado:</strong> activo</p>
+              <p>Coordina procesos, documentación y organización de agentes.</p>
+              <ul><li>Operaciones</li><li>Automatización</li><li>Documentación</li></ul>
+            </article>
+            
+            <article class="card">
+              <h3>warsus-analyst</h3>
+              <p><strong>Rol:</strong> Análisis y mejora continua</p>
+              <p><strong>Estado:</strong> pendiente</p>
+              <p>Analiza métricas, procesos y oportunidades de mejora.</p>
+              <ul><li>Análisis</li><li>Mejora</li><li>Reportes</li></ul>
+            </article>
+            
+            <article class="card">
+              <h3>warsus-guardian</h3>
+              <p><strong>Rol:</strong> Seguridad y cumplimiento</p>
+              <p><strong>Estado:</strong> pendiente</p>
+              <p>Supervisa buenas prácticas y control de secretos.</p>
+              <ul><li>Seguridad</li><li>Cumplimiento</li><li>Gestión de secretos</li></ul>
+            </article>
+            </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "business-process-analyst",
+  "role": "Business Process Analyst",
+  "department": "Operaciones",
+  "status": "activo",
+  "description": "Analiza procesos y propone mejoras de negocio.",
+  "business": "corporate"
+}

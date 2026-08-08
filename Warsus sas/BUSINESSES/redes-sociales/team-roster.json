@@ -1,0 +1,10 @@
+{
+  "business": "redes-sociales",
+  "agents": [
+    { "name": "director-marketing", "role": "Director Marketing", "status": "activo" },
+    { "name": "social-media-manager", "role": "Social Media Manager", "status": "activo" },
+    { "name": "tiktok-specialist", "role": "TikTok Specialist", "status": "activo" },
+    { "name": "instagram-specialist", "role": "Instagram Specialist", "status": "activo" },
+    { "name": "copywriter", "role": "Copywriter", "status": "activo" }
+  ]
+}

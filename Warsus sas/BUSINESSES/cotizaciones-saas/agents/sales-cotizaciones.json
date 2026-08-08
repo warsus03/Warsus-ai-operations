@@ -1,0 +1,8 @@
+{
+  "name": "sales-cotizaciones",
+  "role": "Sales Cotizaciones",
+  "business": "cotizaciones-saas",
+  "status": "activo",
+  "description": "Gestiona venta y seguimiento comercial del negocio.",
+  "department": "Comercial"
+}

@@ -1,0 +1,17 @@
+{
+  "business": "redes-sociales",
+  "name": "Redes Sociales",
+  "status": "activo",
+  "focus": [
+    "marketing",
+    "contenido",
+    "engagement"
+  ],
+  "agents": [
+    "director-marketing",
+    "social-media-manager",
+    "tiktok-specialist",
+    "instagram-specialist",
+    "copywriter"
+  ]
+}

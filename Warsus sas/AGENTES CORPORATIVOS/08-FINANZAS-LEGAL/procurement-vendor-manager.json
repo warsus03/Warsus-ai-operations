@@ -1,0 +1,8 @@
+{
+  "name": "procurement-vendor-manager",
+  "role": "Procurement / Vendor Manager",
+  "department": "Finanzas y Legal",
+  "status": "activo",
+  "description": "Gestiona proveedores, compras y acuerdos comerciales.",
+  "business": "corporate"
+}

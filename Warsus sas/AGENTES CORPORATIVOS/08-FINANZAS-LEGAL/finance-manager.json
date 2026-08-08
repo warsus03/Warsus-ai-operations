@@ -1,0 +1,8 @@
+{
+  "name": "finance-manager",
+  "role": "Finance Manager",
+  "department": "Finanzas y Legal",
+  "status": "activo",
+  "description": "Supervisa control financiero y presupuesto.",
+  "business": "corporate"
+}

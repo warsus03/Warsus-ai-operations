@@ -1,0 +1,8 @@
+{
+  "name": "bug-hunter",
+  "role": "Bug Hunter",
+  "department": "Ingeniería",
+  "status": "activo",
+  "description": "Detecta y prioriza errores críticos.",
+  "business": "corporate"
+}

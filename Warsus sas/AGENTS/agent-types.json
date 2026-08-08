@@ -1,0 +1,20 @@
+{
+  "types": [
+    {
+      "type": "operations",
+      "description": "Coordina procesos y automatizaciones"
+    },
+    {
+      "type": "product",
+      "description": "Gestiona visión de producto y roadmap"
+    },
+    {
+      "type": "marketing",
+      "description": "Gestiona contenido, campañas y comunidad"
+    },
+    {
+      "type": "engineering",
+      "description": "Diseña, implementa y mantiene soluciones"
+    }
+  ]
+}
