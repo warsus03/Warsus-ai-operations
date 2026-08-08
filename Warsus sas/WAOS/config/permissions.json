@@ -1,0 +1,46 @@
+{
+  "_doc": "Limites por unidad de negocio. Se aplican DESPUES de calcular las capacidades del rol, de modo que ninguna unidad hereda permisos globales por defecto. Regla: lo que no esta en 'allowed' o 'requiresApproval' queda denegado.",
+
+  "policy": {
+    "defaultDecision": "deny",
+    "approvalAuthorities": ["executive", "director"],
+    "_comment": "Una capacidad en requiresApproval NO se ejerce hasta que un agente con autoridad de la lista la aprueba explicitamente. WAOS registra la aprobacion como evento."
+  },
+
+  "units": {
+    "corporate": {
+      "displayName": "Warsus SAS (corporativo)",
+      "allowed": ["read_code", "review_code", "docs", "data"],
+      "requiresApproval": ["run_tests", "apis"],
+      "denied": ["write_code", "firebase", "marketing"],
+      "rationale": "El nivel corporativo define estandares y revisa; no ejecuta cambios sobre el codigo de las unidades."
+    },
+
+    "mudarme-d1a": {
+      "displayName": "Mudarme D'1A",
+      "allowed": ["read_code", "review_code", "run_tests", "docs", "data"],
+      "requiresApproval": ["write_code", "firebase", "apis"],
+      "denied": ["marketing"],
+      "rationale": "Lectura, revision y pruebas son seguras. Escribir codigo o tocar Firebase exige aprobacion de un director.",
+      "connector": "mudarme-d1a-app"
+    },
+
+    "cotizaciones-saas": {
+      "displayName": "Cotizaciones SaaS",
+      "allowed": ["read_code", "review_code", "run_tests", "docs", "data"],
+      "requiresApproval": ["write_code", "firebase", "apis"],
+      "denied": ["marketing"],
+      "rationale": "Mismo criterio que Mudarme: la unidad es autonoma pero los cambios de codigo pasan por aprobacion.",
+      "connector": "cotizaciones-saas-app"
+    },
+
+    "redes-sociales": {
+      "displayName": "Redes Sociales",
+      "allowed": ["marketing", "docs", "data"],
+      "requiresApproval": ["apis"],
+      "denied": ["read_code", "write_code", "run_tests", "review_code", "firebase"],
+      "rationale": "Esta unidad no toca codigo de producto. El acceso a APIs de redes queda sujeto a aprobacion y, ademas, a que existan credenciales configuradas (ver config/social.json).",
+      "connector": null
+    }
+  }
+}

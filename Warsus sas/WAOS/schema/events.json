@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Evento de actividad WAOS",
+  "description": "Registro append-only. Cada línea de WAOS/runtime/events.jsonl es un objeto que valida contra este esquema. Es la ÚNICA fuente de verdad sobre lo que un agente ha hecho realmente.",
+  "type": "object",
+  "required": ["seq", "ts", "type", "agentId", "mode"],
+  "additionalProperties": false,
+  "properties": {
+    "seq": { "type": "integer", "minimum": 1, "description": "Secuencia monótona por archivo de log" },
+    "ts": { "type": "string", "description": "Timestamp ISO-8601 UTC" },
+    "type": {
+      "enum": [
+        "agent_started",
+        "agent_working",
+        "agent_waiting",
+        "agent_completed",
+        "agent_error",
+        "task_created",
+        "task_assigned",
+        "task_completed",
+        "code_changed",
+        "test_started",
+        "test_passed",
+        "test_failed"
+      ]
+    },
+    "agentId": { "type": "string", "description": "ID de agente del registro, o 'system' para eventos del propio WAOS" },
+    "unit": { "type": ["string", "null"] },
+    "taskId": { "type": ["string", "null"] },
+    "mode": {
+      "enum": ["REAL", "DEMO"],
+      "description": "REAL = actividad efectivamente ocurrida. DEMO = evento sembrado para demostración. El dashboard los separa y nunca los suma."
+    },
+    "payload": { "type": "object" }
+  },
+  "stateMapping": {
+    "_comment": "Cómo cada tipo de evento afecta al estado del agente. Aplicado por WAOS/lib/state.js sobre el último evento del agente.",
+    "agent_started": "ACTIVE",
+    "agent_working": "ACTIVE",
+    "agent_waiting": "WAITING (o BLOCKED si payload.blocked === true)",
+    "agent_completed": "AVAILABLE",
+    "agent_error": "ERROR",
+    "task_created": "sin efecto sobre el estado",
+    "task_assigned": "sin efecto sobre el estado",
+    "task_completed": "AVAILABLE",
+    "code_changed": "ACTIVE",
+    "test_started": "ACTIVE",
+    "test_passed": "AVAILABLE",
+    "test_failed": "ERROR",
+    "_default": "OFFLINE cuando el agente no tiene ningún evento registrado"
+  }
+}

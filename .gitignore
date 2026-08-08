@@ -11,3 +11,15 @@
 # OS files
 .DS_Store
 Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Runtime WAOS: telemetria y snapshots generados en cada ejecucion.
+# Son evidencia de actividad local, no codigo fuente.
+Warsus sas/WAOS/runtime/events.jsonl
+Warsus sas/WAOS/runtime/snapshot.json

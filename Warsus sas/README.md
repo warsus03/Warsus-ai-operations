@@ -15,7 +15,7 @@ Esta carpeta ahora funciona como una base de implementación para una plataforma
 - COMPANY/: configuración corporativa
 - EMPRESA WARSUS/: estructura fusionada de empresa y organización
 - BUSINESSES/: tres unidades de negocio
-- AGENTS/: marco base de agentes
+- FRAMEWORK/: marco base de agentes (plantilla, tipos, registro, factory)
 - AGENTES CORPORATIVOS/: agentes principales por departamento
 - MEMORY/: memoria corporativa y de negocio
 - WAOS/: motor operativo base

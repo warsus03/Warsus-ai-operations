@@ -1,5 +1,7 @@
 {
   "title": "Warsus SAS - Centro de Operaciones",
+  "dataMode": "DEMO",
+  "_dataModeNote": "Contenido de demostración escrito a mano. Las tareas, los flujos y el contador de agentes activos NO provienen de la telemetría y no describen actividad real. El panel operativo con datos reales es Warsus sas/agents/dashboard.html, generado desde WAOS/runtime/snapshot.json.",
   "summary": {
     "ceo": "Warsus",
     "businessUnits": 3,

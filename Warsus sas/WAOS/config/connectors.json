@@ -1,0 +1,55 @@
+{
+  "_doc": "Conectores a los repositorios de aplicacion. Auditoria 2026-08-08: el codigo de ambas apps vive en el equipo local del usuario (Windows/OneDrive) y NO es accesible desde este Codespace. Por eso 'path' es null y el estado real es 'not-configured'. WAOS no simula la conexion: si el conector no resuelve a un directorio existente, lo reporta como no conectado.",
+
+  "howToConnect": [
+    "Opcion A (recomendada): exporta la variable de entorno indicada en 'pathEnvVar' con la ruta absoluta del repositorio de la app.",
+    "Opcion B: rellena el campo 'path' con la ruta absoluta. No uses rutas que contengan credenciales.",
+    "Verifica con: npm run waos:doctor",
+    "Nada se clona, lee ni modifica hasta que el conector resuelve correctamente."
+  ],
+
+  "connectors": [
+    {
+      "id": "mudarme-d1a-app",
+      "unit": "mudarme-d1a",
+      "displayName": "Aplicacion Mudarme D'1A",
+      "type": "local-repo",
+      "path": null,
+      "pathEnvVar": "WAOS_MUDARME_APP_PATH",
+      "defaultBranch": "main",
+      "operations": {
+        "inspect_code": true,
+        "detect_errors": true,
+        "run_tests": true,
+        "propose_changes": true,
+        "apply_changes": "requires-approval",
+        "validate_changes": true,
+        "document_changes": true,
+        "deploy": false
+      },
+      "testCommand": null,
+      "notes": "Rellena testCommand cuando conozcas el comando real de pruebas del repo (por ejemplo 'npm test'). WAOS no adivina comandos."
+    },
+    {
+      "id": "cotizaciones-saas-app",
+      "unit": "cotizaciones-saas",
+      "displayName": "Aplicacion Cotizaciones SaaS",
+      "type": "local-repo",
+      "path": null,
+      "pathEnvVar": "WAOS_COTIZACIONES_APP_PATH",
+      "defaultBranch": "main",
+      "operations": {
+        "inspect_code": true,
+        "detect_errors": true,
+        "run_tests": true,
+        "propose_changes": true,
+        "apply_changes": "requires-approval",
+        "validate_changes": true,
+        "document_changes": true,
+        "deploy": false
+      },
+      "testCommand": null,
+      "notes": "Rellena testCommand cuando conozcas el comando real de pruebas del repo. WAOS no adivina comandos."
+    }
+  ]
+}

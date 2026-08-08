@@ -1,0 +1,125 @@
+{
+  "_doc": "Matriz de capacidades. El motor calcula: capacidades = byDepartment[dept] + byAgent[name].grant - byAgent[name].revoke, y despues aplica los limites de la unidad definidos en permissions.json. Todo es explicito y auditable: no hay inferencia por palabras clave.",
+
+  "catalog": {
+    "read_code": "Leer e inspeccionar codigo fuente",
+    "write_code": "Proponer y aplicar modificaciones de codigo",
+    "run_tests": "Ejecutar suites de pruebas",
+    "review_code": "Revisar diffs y aprobar o rechazar cambios",
+    "firebase": "Trabajar con Firebase (Auth, Firestore, Functions, Hosting)",
+    "apis": "Integrar y consumir APIs externas",
+    "docs": "Crear y mantener documentacion",
+    "data": "Analisis, modelado y gobierno de datos",
+    "marketing": "Contenido, campanas y comunidad"
+  },
+
+  "byDepartment": {
+    "Ingeniería": ["read_code", "write_code", "run_tests", "review_code", "apis", "docs"],
+    "Inteligencia Artificial": ["read_code", "apis", "docs", "data"],
+    "Datos": ["read_code", "data", "apis", "docs"],
+    "Producto": ["read_code", "docs"],
+    "Marketing": ["marketing", "docs"],
+    "Comercial": ["marketing", "docs", "data"],
+    "Operaciones": ["docs", "data", "read_code"],
+    "Finanzas y Legal": ["docs", "data"]
+  },
+
+  "byAgent": {
+    "_doc": "Ajustes por agente concreto. 'grant' anade, 'revoke' quita sobre el default del departamento.",
+
+    "senior-firebase-engineer": { "grant": ["firebase"] },
+    "firebase-expert-mudarme": { "grant": ["firebase"] },
+    "firebase-expert-cotizaciones": { "grant": ["firebase"] },
+    "senior-database-engineer": { "grant": ["write_code", "run_tests"] },
+    "data-engineer": { "grant": ["write_code", "run_tests"] },
+
+    "senior-code-reviewer": { "revoke": ["write_code"] },
+    "senior-cybersecurity-engineer": { "revoke": ["write_code"] },
+    "bug-hunter": { "revoke": ["write_code"] },
+    "qa-lead": { "revoke": ["write_code"] },
+    "senior-test-automation-engineer": { "grant": ["write_code"] },
+    "qa-engineer-mudarme": { "revoke": ["write_code"] },
+    "qa-engineer-cotizaciones": { "revoke": ["write_code"] },
+
+    "software-architect": { "revoke": ["write_code"] },
+    "ai-solutions-architect": { "revoke": ["write_code"] },
+    "architect-mudarme": { "revoke": ["write_code"] },
+    "architect-cotizaciones": { "revoke": ["write_code"] },
+
+    "senior-devops-engineer": { "grant": ["firebase"] },
+    "devops-mudarme": { "grant": ["firebase"] },
+    "devops-cotizaciones": { "grant": ["firebase"] },
+
+    "technical-documentation-specialist": { "grant": ["review_code"] },
+    "product-manager": { "grant": ["data"] },
+    "product-owner": { "grant": ["data"] },
+    "pm-mudarme": { "grant": ["review_code"] },
+    "pm-cotizaciones": { "grant": ["review_code"] },
+
+    "social-media-manager": { "grant": ["apis"] },
+    "social-media-manager-redes": { "grant": ["apis"] },
+    "instagram-specialist": { "grant": ["apis"] },
+    "tiktok-specialist": { "grant": ["apis"] },
+    "analytics-specialist": { "grant": ["data", "apis"] },
+    "seo-growth-specialist": { "grant": ["data"] },
+    "business-intelligence-analyst": { "grant": ["apis"] },
+
+    "legal-compliance-advisor": { "grant": ["review_code"] }
+  },
+
+  "authority": {
+    "_doc": "Nivel de autoridad por agente. Ausente => 'specialist'. Solo director y superiores pueden aprobar capacidades marcadas como requiresApproval en permissions.json.",
+    "executive": [],
+    "director": [
+      "principal-software-engineer",
+      "ai-solutions-architect",
+      "marketing-director",
+      "sales-director",
+      "operations-manager",
+      "finance-manager",
+      "graphic-design-director",
+      "director-redes",
+      "product-manager"
+    ],
+    "lead": [
+      "software-architect",
+      "qa-lead",
+      "prompt-engineering-lead",
+      "project-manager-pmo",
+      "product-owner",
+      "pm-mudarme",
+      "pm-cotizaciones",
+      "architect-mudarme",
+      "architect-cotizaciones",
+      "social-media-manager",
+      "social-media-manager-redes",
+      "crm-customer-success-manager",
+      "business-development-manager",
+      "partnership-manager",
+      "procurement-vendor-manager",
+      "senior-database-engineer",
+      "data-governance-specialist",
+      "legal-compliance-advisor"
+    ],
+    "senior": [
+      "senior-ai-integration-engineer",
+      "senior-code-reviewer",
+      "senior-cybersecurity-engineer",
+      "senior-devops-engineer",
+      "senior-firebase-engineer",
+      "senior-react-engineer",
+      "senior-test-automation-engineer",
+      "backend-engineer",
+      "ai-memory-systems-engineer",
+      "data-engineer",
+      "backend-expert-mudarme",
+      "backend-expert-cotizaciones",
+      "react-expert-mudarme",
+      "react-expert-cotizaciones",
+      "devops-mudarme",
+      "devops-cotizaciones",
+      "firebase-expert-mudarme",
+      "firebase-expert-cotizaciones"
+    ]
+  }
+}

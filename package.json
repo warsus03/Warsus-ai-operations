@@ -1,10 +1,23 @@
 {
   "name": "warsus-ai-operations",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
+  "description": "WAOS — Warsus AI Operations. Sistema operativo corporativo de Warsus SAS.",
   "scripts": {
-    "generate-dashboard": "python3 scripts/generate_dashboard.py",
+    "waos": "node 'Warsus sas/WAOS/cli.js'",
+    "waos:status": "node 'Warsus sas/WAOS/cli.js' status",
+    "waos:agents": "node 'Warsus sas/WAOS/cli.js' agents",
+    "waos:events": "node 'Warsus sas/WAOS/cli.js' events",
+    "waos:connectors": "node 'Warsus sas/WAOS/cli.js' connectors",
+    "waos:social": "node 'Warsus sas/WAOS/cli.js' social",
+    "waos:doctor": "node 'Warsus sas/WAOS/cli.js' doctor",
+    "waos:snapshot": "node 'Warsus sas/WAOS/cli.js' snapshot",
+    "waos:dashboard": "npm run waos:snapshot && python3 scripts/generate_dashboard.py",
+    "waos:selftest": "node 'Warsus sas/WAOS/selftest.js'",
+    "generate-dashboard": "npm run waos:dashboard",
     "render-board": "python3 scripts/render_board.py",
-    "test": "python3 -m unittest discover -s 'Warsus sas/tests' -v"
+    "test": "npm run test:node && npm run test:python",
+    "test:node": "node --test 'Warsus sas/tests/waos.test.js'",
+    "test:python": "python3 -m unittest discover -s 'Warsus sas/tests' -v"
   }
 }

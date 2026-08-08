@@ -23,12 +23,25 @@ def render_board(data_path: Path | str, output_path: Path | str) -> Path:
         for agent in data.get("agents", [])
     )
 
+    # Regla 12 del gobierno WAOS: nunca presentar datos de ejemplo como reales.
+    # Este board se alimenta de un JSON escrito a mano, asi que se etiqueta como
+    # tal de forma visible y no negociable.
+    mode = data.get("dataMode", "DEMO")
+    demo_banner = (
+        "<div class='demo-banner'><strong>DATOS DE DEMOSTRACIÓN</strong> — "
+        "las tareas, flujos y contadores de esta vista están escritos a mano y no "
+        "reflejan actividad real de los agentes. El panel con telemetría real es "
+        "<code>Warsus sas/agents/dashboard.html</code>.</div>"
+        if mode != "REAL"
+        else ""
+    )
+
     html = f"""<!doctype html>
 <html lang='es'>
 <head>
   <meta charset='utf-8' />
   <meta name='viewport' content='width=device-width, initial-scale=1' />
-  <title>{escape(data['title'])}</title>
+  <title>[{escape(mode)}] {escape(data['title'])}</title>
   <style>
     body {{ font-family: Arial, sans-serif; margin: 0; background: linear-gradient(135deg, #071126, #123a64); color: #f5f7ff; }}
     main {{ max-width: 1200px; margin: 0 auto; padding: 2rem; }}
@@ -39,10 +52,14 @@ def render_board(data_path: Path | str, output_path: Path | str) -> Path:
     ul {{ padding-left: 1rem; }}
     li {{ margin-bottom: 0.4rem; }}
     .task span {{ display:block; font-size: 0.9rem; color: #cfe3ff; }}
+    .demo-banner {{ background: #fab219; color: #05220f; padding: 0.8rem 1.2rem;
+                    border-radius: 12px; margin-bottom: 1rem; font-size: 0.95rem; }}
+    .demo-banner code {{ background: rgba(0,0,0,0.12); padding: 0 0.3rem; border-radius: 4px; }}
   </style>
 </head>
 <body>
   <main>
+    {demo_banner}
     <section class='hero'>
       <h1>{escape(data['title'])}</h1>
       <p>CEO: <strong>{escape(data['summary']['ceo'])}</strong> · Unidades: <strong>{data['summary']['businessUnits']}</strong> · Agentes activos: <strong>{data['summary']['activeAgents']}</strong></p>

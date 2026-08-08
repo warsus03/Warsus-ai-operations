@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Agente WAOS",
+  "description": "Modelo normalizado de agente. Los archivos JSON originales de AGENTES CORPORATIVOS/ y BUSINESSES/*/agents/ contienen solo un subconjunto (name, role, department, status, description, business); el resto lo deriva WAOS/lib/registry.js sin modificar el archivo de origen.",
+  "type": "object",
+  "required": ["id", "name", "role", "department", "unit", "scope", "state", "capabilities", "authority"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Identificador estable: <scope>.<unit|corporate>.<name>",
+      "pattern": "^[a-z0-9]+\\.[a-z0-9-]+\\.[a-z0-9-]+$"
+    },
+    "name": { "type": "string", "description": "Nombre técnico del archivo de origen" },
+    "displayName": { "type": "string", "description": "Nombre legible" },
+    "role": { "type": "string", "description": "Cargo" },
+    "department": { "type": "string", "description": "Departamento corporativo" },
+    "unit": {
+      "type": "string",
+      "description": "Unidad de negocio a la que pertenece, o 'corporate'"
+    },
+    "scope": { "enum": ["corporate", "unit"] },
+    "description": { "type": "string" },
+    "authority": {
+      "enum": ["executive", "director", "lead", "senior", "specialist", "operator"],
+      "description": "Nivel de autoridad. Determina si el agente puede aprobar cambios de otros."
+    },
+    "capabilities": {
+      "type": "array",
+      "description": "Capacidades concedidas tras aplicar el cruce departamento x rol x permisos de unidad",
+      "items": {
+        "enum": [
+          "read_code", "write_code", "run_tests", "review_code",
+          "firebase", "apis", "docs", "data", "marketing"
+        ]
+      }
+    },
+    "capabilitiesRequiringApproval": {
+      "type": "array",
+      "description": "Capacidades que el rol tendría, pero que la unidad exige aprobar antes de ejercer",
+      "items": { "type": "string" }
+    },
+    "capabilitiesDenied": {
+      "type": "array",
+      "description": "Capacidades que el rol tendría, pero que la unidad prohíbe explícitamente",
+      "items": { "type": "string" }
+    },
+    "collaborators": {
+      "type": "array",
+      "description": "IDs de agentes del mismo departamento y unidad",
+      "items": { "type": "string" }
+    },
+    "state": {
+      "enum": ["ACTIVE", "AVAILABLE", "WAITING", "BLOCKED", "ERROR", "OFFLINE"],
+      "description": "Estado derivado EXCLUSIVAMENTE de la telemetría. Sin eventos registrados el estado es OFFLINE; nunca se infiere actividad."
+    },
+    "currentTask": {
+      "type": ["object", "null"],
+      "description": "Tarea en curso según el último evento; null si no hay ninguna"
+    },
+    "lastActivity": {
+      "type": ["string", "null"],
+      "description": "Timestamp ISO-8601 del último evento real; null si el agente nunca ha ejecutado nada"
+    },
+    "lastResult": { "type": ["object", "null"] },
+    "recentErrors": { "type": "array", "items": { "type": "object" } },
+    "eventCount": { "type": "integer", "minimum": 0 },
+    "dataMode": {
+      "enum": ["REAL", "DEMO"],
+      "description": "REAL = respaldado por eventos de telemetría. DEMO = dato de ejemplo. Nunca se mezclan en el mismo indicador."
+    },
+    "sourceFile": {
+      "type": "string",
+      "description": "Ruta relativa del archivo JSON de origen, para trazabilidad"
+    },
+    "declaredStatus": {
+      "type": "string",
+      "description": "Campo 'status' literal del archivo de origen. Es una declaración de intención, NO un estado operativo."
+    }
+  }
+}

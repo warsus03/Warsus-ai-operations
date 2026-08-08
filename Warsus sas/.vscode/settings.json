@@ -2,7 +2,7 @@
     "python.testing.unittestArgs": [
         "-v",
         "-s",
-        "./AGENTS",
+        "./tests",
         "-p",
         "test_*.py"
     ],

@@ -5,10 +5,9 @@ El repositorio debe organizarse por dominio corporativo:
 - DOCUMENTACION/
 - COMPANY/
 - BUSINESSES/
-- AGENTS/
+- FRAMEWORK/
 - MEMORY/
 - KNOWLEDGE/
-- DOCS/
 - WAOS/
 - LOGS/
 - CONFIGS/

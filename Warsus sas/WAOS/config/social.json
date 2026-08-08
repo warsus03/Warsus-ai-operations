@@ -1,0 +1,57 @@
+{
+  "_doc": "Arquitectura de redes sociales. FASE 9. Preparada, NO activada. Regla explicita del encargo: una URL publica no constituye autorizacion de escritura. Ninguna plataforma puede pasar a 'write' sin (1) credenciales presentes en variables de entorno y (2) authorization.granted = true.",
+
+  "policy": {
+    "publishEnabled": false,
+    "writeRequires": ["credentialsPresent", "authorizationGranted", "approvalByDirector"],
+    "credentialStorage": "environment-variables-only",
+    "forbidden": [
+      "Guardar tokens o secretos en este archivo",
+      "Guardar tokens en los JSON de agentes, README o commits",
+      "Publicar contenido sin aprobacion registrada como evento"
+    ]
+  },
+
+  "platforms": [
+    {
+      "id": "instagram",
+      "displayName": "Instagram",
+      "accessLevel": "none",
+      "publicUrl": null,
+      "api": "Instagram Graph API",
+      "requiredEnvVars": ["INSTAGRAM_ACCESS_TOKEN", "INSTAGRAM_BUSINESS_ACCOUNT_ID"],
+      "authorization": { "granted": false, "grantedBy": null, "grantedAt": null },
+      "capabilities": { "read": false, "publish": false, "analytics": false }
+    },
+    {
+      "id": "facebook",
+      "displayName": "Facebook",
+      "accessLevel": "none",
+      "publicUrl": null,
+      "api": "Facebook Graph API",
+      "requiredEnvVars": ["FACEBOOK_PAGE_ACCESS_TOKEN", "FACEBOOK_PAGE_ID"],
+      "authorization": { "granted": false, "grantedBy": null, "grantedAt": null },
+      "capabilities": { "read": false, "publish": false, "analytics": false }
+    },
+    {
+      "id": "tiktok",
+      "displayName": "TikTok",
+      "accessLevel": "none",
+      "publicUrl": null,
+      "api": "TikTok Content Posting API",
+      "requiredEnvVars": ["TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", "TIKTOK_ACCESS_TOKEN"],
+      "authorization": { "granted": false, "grantedBy": null, "grantedAt": null },
+      "capabilities": { "read": false, "publish": false, "analytics": false }
+    },
+    {
+      "id": "youtube",
+      "displayName": "YouTube",
+      "accessLevel": "none",
+      "publicUrl": null,
+      "api": "YouTube Data API v3",
+      "requiredEnvVars": ["YOUTUBE_API_KEY", "YOUTUBE_CHANNEL_ID"],
+      "authorization": { "granted": false, "grantedBy": null, "grantedAt": null },
+      "capabilities": { "read": false, "publish": false, "analytics": false }
+    }
+  ]
+}

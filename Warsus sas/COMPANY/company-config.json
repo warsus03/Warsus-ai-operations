@@ -1,13 +1,32 @@
 {
   "companyName": "Warsus SAS",
+  "sourceOfTruth": true,
   "vision": "Automatización integral de operaciones",
   "mission": "Ejecutar estrategia corporativa sin fricción",
-  "ceo": "Sistema AI Distribuido",
+  "ceo": "Warsus",
+  "operatingSystem": "WAOS",
   "businessUnits": [
     "mudarme-d1a",
     "cotizaciones-saas",
     "redes-sociales"
   ],
+  "units": {
+    "mudarme-d1a": {
+      "displayName": "Mudarme D'1A",
+      "path": "BUSINESSES/mudarme-d1a",
+      "priority": 1
+    },
+    "cotizaciones-saas": {
+      "displayName": "Cotizaciones SaaS",
+      "path": "BUSINESSES/cotizaciones-saas",
+      "priority": 2
+    },
+    "redes-sociales": {
+      "displayName": "Redes Sociales",
+      "path": "BUSINESSES/redes-sociales",
+      "priority": 3
+    }
+  },
   "standards": {
     "documentation": true,
     "memory": true,

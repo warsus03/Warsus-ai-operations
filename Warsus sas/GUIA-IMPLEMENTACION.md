@@ -16,10 +16,10 @@ Este repositorio ahora funciona como una base operativa para Warsus SAS con:
 - DOCUMENTACION/: 13 capítulos de referencia
 - COMPANY/: configuración corporativa
 - BUSINESSES/: unidades de negocio
-- AGENTS/: framework y registro de agentes
+- FRAMEWORK/: framework y registro de agentes
 - MEMORY/: memoria corporativa y de equipos
 - KNOWLEDGE/: mejores prácticas y estándares
-- DOCS/: guía rápida y onboarding
+- DOCUMENTACION/: guía rápida, onboarding y capítulos de referencia
 - WAOS/: motor central de operaciones
 - CONFIGS/: configuraciones
 - TESTS/: pruebas básicas
